@@ -1,9 +1,16 @@
 {
-  "name": "lube-center-customer-ui",
+  "name": "lube-center",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest", "tailwindcss": "latest", "@tailwindcss/vite": "latest", "lucide-react": "^0.468.0" },
-  "devDependencies": {}
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "build:backend": "npm run build --workspace backend",
+    "build:all": "npm run build && npm run build:backend",
+    "preview": "npm run preview --workspace frontend",
+    "server": "npm run start --workspace backend",
+    "server:dev": "npm run start:dev --workspace backend",
+    "db:migrate": "npm run migration:run --workspace backend"
+  }
 }
