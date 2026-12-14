@@ -39,6 +39,8 @@ npm run build
 npm run build:backend
 ```
 
+The frontend uses browser-history routes (for example, `/products/12`, `/account/orders`, and `/admin/reports`). When deploying the production build, configure the frontend host to serve `index.html` for unknown page paths while routing `/api/*` to NestJS and serving assets normally.
+
 To grant admin access, first register a user, then promote that account using PostgreSQL:
 
 ```sql

@@ -1,12 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, Box, CalendarDays,
-  Check, ChevronDown, CircleDollarSign, Download, Ellipsis, Eye, LayoutDashboard,
-  FolderTree, LogOut, Menu, Package, Search, Settings, ShoppingCart, Truck, Users, X,
+  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Box,
+  Check, CircleDollarSign, Download, Ellipsis, Eye, LayoutDashboard,
+  FolderTree, Package, Settings, ShoppingCart, Truck, Users, X,
 } from 'lucide-react';
 import CategoriesPage from './CategoriesPage.jsx';
 import AdminLogin from './AdminLogin.jsx';
+import AdminOrdersPage from './AdminOrdersPage.jsx';
+import AdminProductsPage from './AdminProductsPage.jsx';
+import AdminReportsPage from './AdminReportsPage.jsx';
+import AdminTopbar from './AdminTopbar.jsx';
+import AdminCustomersPage from './AdminCustomersPage.jsx';
 import { ADMIN_TOKEN_KEY, apiRequest } from './api.js';
+import { adminPaths, navigate } from '../routing.js';
 
 const orders = [
   { id: '#LC-261207-0182', customer: 'Nguyễn Minh Anh', item: 'Motul 3100 Gold 4T', date: '07/12/2026', total: 390000, status: 'Chờ xác nhận' },
@@ -25,11 +31,11 @@ const products = [
 
 const navItems = [
   { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
-  { id: 'orders', label: 'Đơn hàng', icon: ShoppingCart, badge: '8' },
+  { id: 'orders', label: 'Đơn hàng', icon: ShoppingCart },
   { id: 'products', label: 'Sản phẩm', icon: Package },
   { id: 'categories', label: 'Danh mục', icon: FolderTree },
   { id: 'customers', label: 'Khách hàng', icon: Users },
-  { id: 'reports', label: 'Báo cáo', icon: Activity },
+  { id: 'reports', label: 'Thống kê', icon: Activity },
 ];
 
 const formatPrice = value => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
@@ -42,7 +48,7 @@ function Status({ status }) {
 function Sidebar({ active, setActive, open, setOpen }) {
   return <>
     {open && <button className="fixed inset-0 z-40 bg-gray-950/35 lg:hidden" onClick={() => setOpen(false)} aria-label="Đóng menu" />}
-    <aside className={`fixed inset-y-0 left-0 z-50 flex w-[258px] flex-col border-r border-gray-100 bg-white transition-transform lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+    <aside id="admin-sidebar" className={`fixed inset-y-0 left-0 z-50 flex w-[258px] shrink-0 flex-col border-r border-gray-100 bg-white transition-transform lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="flex h-[76px] items-center justify-between border-b border-gray-100 px-6">
         <a href="/" className="flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-red-600 text-sm font-black text-white shadow-md shadow-red-200">LC</span><span><b className="block text-sm tracking-tight text-gray-900">LUBE<span className="text-red-600">CENTER</span></b><small className="text-[10px] font-semibold uppercase tracking-[.17em] text-gray-400">Quản trị hệ thống</small></span></a>
         <button className="grid h-9 w-9 place-items-center rounded-lg text-gray-400 hover:bg-gray-50 lg:hidden" onClick={() => setOpen(false)} aria-label="Đóng menu"><X size={18} /></button>
@@ -52,13 +58,6 @@ function Sidebar({ active, setActive, open, setOpen }) {
       <div className="mt-auto p-4"><div className="rounded-2xl bg-gray-50 p-4"><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-red-600"><CircleDollarSign size={17} /></span><b className="text-xs text-gray-800">Trung tâm hỗ trợ</b></div><p className="mt-2 text-[11px] leading-5 text-gray-500">Cần trợ giúp với hệ thống quản lý?</p><button className="mt-2 text-[11px] font-bold text-red-600">Liên hệ hỗ trợ <ArrowRight className="ml-1 inline" size={12} /></button></div><p className="mt-4 px-1 text-[10px] text-gray-400">Lube Center Admin · v1.0</p></div>
     </aside>
   </>;
-}
-
-function Topbar({ setMobileOpen }) {
-  return <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-gray-100 bg-white/90 px-4 backdrop-blur sm:px-7 xl:px-9">
-    <div className="flex items-center gap-3"><button onClick={() => setMobileOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 lg:hidden" aria-label="Mở menu"><Menu size={18} /></button><div><p className="text-[11px] font-medium text-gray-400">Thứ Hai, 07 tháng 12, 2026</p><p className="text-sm font-bold text-gray-800">Chào buổi sáng, Admin <span>👋</span></p></div></div>
-    <div className="flex items-center gap-2 sm:gap-3"><button className="hidden h-10 items-center gap-2 rounded-xl border border-gray-200 px-3 text-xs font-semibold text-gray-600 sm:flex"><CalendarDays size={15} className="text-gray-400" /> 30 ngày qua <ChevronDown size={14} /></button><button className="relative grid h-10 w-10 place-items-center rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50" aria-label="Thông báo"><Bell size={17} /><span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-red-500" /></button><div className="mx-1 h-8 w-px bg-gray-100" /><button className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-gray-900 text-xs font-bold text-white">AD</span><span className="hidden text-left sm:block"><b className="block text-xs text-gray-800">Admin</b><small className="text-[10px] text-gray-400">Quản trị viên</small></span><ChevronDown className="hidden text-gray-400 sm:block" size={14} /></button></div>
-  </header>;
 }
 
 function StatCard({ title, value, change, positive = true, icon: Icon, tone }) {
@@ -80,7 +79,7 @@ function OrdersTable({ compact = false, rows = orders }) {
 function Overview({ setActive }) {
   const [range, setRange] = useState('30 ngày');
   return <>
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold text-red-600">TỔNG QUAN CỬA HÀNG</p><h1 className="mt-1 text-2xl font-black tracking-tight text-gray-900">Bảng điều khiển</h1><p className="mt-1 text-xs text-gray-500">Theo dõi tình hình kinh doanh của Lube Center.</p></div><button onClick={() => setActive('reports')} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-bold text-gray-600 hover:border-gray-300"><Download size={15} /> Xuất báo cáo</button></div>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold text-red-600">TỔNG QUAN CỬA HÀNG</p><h1 className="mt-1 text-2xl font-black tracking-tight text-gray-900">Bảng điều khiển</h1><p className="mt-1 text-xs text-gray-500">Theo dõi tình hình kinh doanh của Lube Center.</p></div><button onClick={() => setActive('reports')} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-bold text-gray-600 hover:border-gray-300"><Download size={15} /> Xuất thống kê</button></div>
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4"><StatCard title="Doanh thu" value="42,85 tr" change="12,8%" icon={CircleDollarSign} tone="bg-red-50 text-red-600" /><StatCard title="Đơn hàng" value="286" change="8,2%" icon={ShoppingCart} tone="bg-blue-50 text-blue-600" /><StatCard title="Sản phẩm đã bán" value="419" change="5,4%" icon={Box} tone="bg-violet-50 text-violet-600" /><StatCard title="Khách hàng mới" value="94" change="2,1%" positive={false} icon={Users} tone="bg-amber-50 text-amber-600" /></div>
     <div className="mt-5 grid gap-4 xl:grid-cols-[1.65fr_1fr]"><section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm shadow-gray-100/50 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-sm font-bold text-gray-900">Doanh thu</h2><p className="mt-1 text-[11px] text-gray-400">Tổng quan doanh số theo thời gian</p><p className="mt-3 text-2xl font-black text-gray-900">42.850.000₫ <span className="ml-1 text-[11px] font-bold text-emerald-600">↑ 12,8%</span></p></div><div className="flex rounded-lg bg-gray-50 p-1">{['7 ngày', '30 ngày'].map(x => <button key={x} onClick={() => setRange(x)} className={`rounded-md px-2.5 py-1.5 text-[10px] font-bold ${range === x ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-400'}`}>{x}</button>)}</div></div><RevenueChart range={range} /></section>
       <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm shadow-gray-100/50 sm:p-5"><div className="flex items-start justify-between"><div><h2 className="text-sm font-bold text-gray-900">Tình trạng đơn hàng</h2><p className="mt-1 text-[11px] text-gray-400">Phân loại đơn trong tháng</p></div><button className="grid h-8 w-8 place-items-center rounded-lg text-gray-400 hover:bg-gray-50" aria-label="Thêm tùy chọn"><Ellipsis size={18} /></button></div><div className="mt-5 flex items-center justify-center"><div className="relative grid h-40 w-40 place-items-center rounded-full" style={{ background: 'conic-gradient(#dc2626 0 38%, #3b82f6 38% 69%, #10b981 69% 92%, #f59e0b 92% 100%)' }}><div className="grid h-[118px] w-[118px] content-center justify-items-center rounded-full bg-white"><span className="text-2xl font-black text-gray-900">286</span><span className="text-[10px] text-gray-400">Tổng đơn hàng</span></div></div></div><div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3">{[['Chờ xác nhận', '38%', 'bg-red-600'], ['Đang giao', '31%', 'bg-blue-500'], ['Hoàn thành', '23%', 'bg-emerald-500'], ['Đã hủy', '8%', 'bg-amber-500']].map(([label, amount, color]) => <div key={label} className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${color}`} /><span className="flex-1 text-[10px] text-gray-500">{label}</span><b className="text-[10px] text-gray-800">{amount}</b></div>)}</div></section></div>
@@ -89,45 +88,60 @@ function Overview({ setActive }) {
   </>;
 }
 
-function ProductsPage() {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('Tất cả');
-  const visible = useMemo(() => products.filter(p => (category === 'Tất cả' || p.category === category) && `${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase())), [category, search]);
-  return <><PageHeading title="Sản phẩm" subtitle="Quản lý danh mục, giá bán và tình trạng tồn kho." action="+ Thêm sản phẩm" /><div className="mt-5 overflow-hidden rounded-2xl border border-gray-100 bg-white"><div className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="relative min-w-[220px] flex-1 sm:max-w-sm"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm tên hoặc mã sản phẩm..." className="w-full rounded-xl border border-gray-200 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-red-300" /></div><select value={category} onChange={e => setCategory(e.target.value)} className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-semibold text-gray-600 outline-none"><option>Tất cả</option>{['Dầu nhớt xe máy', 'Dầu nhớt ô tô', 'Dung dịch', 'Phụ kiện'].map(x => <option key={x}>{x}</option>)}</select></div><div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left"><thead><tr className="border-y border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Sản phẩm</th><th className="px-4 py-3">Mã SKU</th><th className="px-4 py-3">Giá bán</th><th className="px-4 py-3">Tồn kho</th><th className="px-4 py-3">Danh mục</th><th className="px-4 py-3" /></tr></thead><tbody>{visible.map(p => <tr key={p.sku} className="border-b border-gray-50"><td className="px-5 py-3"><div className="flex items-center gap-3"><span className={`grid h-9 w-9 place-items-center rounded-lg text-xs font-black ${p.color}`}>{p.icon}</span><span className="text-xs font-bold text-gray-800">{p.name}</span></div></td><td className="px-4 py-3 text-xs text-gray-500">{p.sku}</td><td className="px-4 py-3 text-xs font-bold text-gray-800">{formatPrice(p.price)}</td><td className="px-4 py-3"><span className={`text-xs font-bold ${p.stock < 10 ? 'text-amber-600' : 'text-gray-700'}`}>{p.stock} sản phẩm</span></td><td className="px-4 py-3 text-xs text-gray-500">{p.category}</td><td className="px-4 py-3"><button className="text-gray-400"><Ellipsis size={17} /></button></td></tr>)}</tbody></table>{visible.length === 0 && <p className="p-10 text-center text-sm text-gray-400">Không tìm thấy sản phẩm.</p>}</div></div></>;
-}
-
 function PageHeading({ title, subtitle, action }) { return <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold text-red-600">QUẢN LÝ CỬA HÀNG</p><h1 className="mt-1 text-2xl font-black tracking-tight text-gray-900">{title}</h1><p className="mt-1 text-xs text-gray-500">{subtitle}</p></div>{action && <button className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-red-200 hover:bg-red-700">{action}</button>}</div>; }
 
-function SectionPage({ active }) {
-  if (active === 'orders') return <><PageHeading title="Đơn hàng" subtitle="Theo dõi và cập nhật các đơn hàng của cửa hàng." action="Xuất danh sách" /><div className="mt-5 overflow-hidden rounded-2xl border border-gray-100 bg-white"><div className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="relative min-w-[220px] flex-1 sm:max-w-sm"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input placeholder="Tìm mã đơn, tên khách hàng..." className="w-full rounded-xl border border-gray-200 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-red-300" /></div><select className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-semibold text-gray-600"><option>Tất cả trạng thái</option><option>Chờ xác nhận</option><option>Đang giao</option><option>Đã hoàn thành</option></select></div><OrdersTable /></div></>;
-  if (active === 'products') return <ProductsPage />;
-  if (active === 'categories') return <CategoriesPage />;
-  const title = active === 'customers' ? 'Khách hàng' : active === 'reports' ? 'Báo cáo' : 'Cài đặt';
-  const subtitle = active === 'customers' ? 'Quản lý thông tin và lịch sử mua hàng của khách.' : active === 'reports' ? 'Theo dõi hiệu quả kinh doanh theo từng giai đoạn.' : 'Thiết lập thông tin và tùy chọn quản trị cửa hàng.';
-  const icon = active === 'customers' ? Users : active === 'reports' ? Activity : Settings;
-  const Icon = icon;
-  return <><PageHeading title={title} subtitle={subtitle} />{active === 'customers' ? <section className="mt-5 rounded-2xl border border-gray-100 bg-white p-10 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gray-50 text-gray-400"><Icon size={22} /></span><h2 className="mt-4 text-sm font-bold text-gray-800">Danh sách khách hàng</h2><p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-gray-400">Dữ liệu khách hàng sẽ được hiển thị tại đây khi kết nối với backend.</p></section> : <div className="mt-5 grid gap-4 md:grid-cols-2"><section className="rounded-2xl border border-gray-100 bg-white p-5"><h2 className="text-sm font-bold">{active === 'reports' ? 'Doanh thu theo thời gian' : 'Thông tin cửa hàng'}</h2><p className="mt-2 text-xs leading-5 text-gray-500">{active === 'reports' ? 'Doanh thu tháng này đạt 42.850.000₫, tăng 12,8% so với kỳ trước.' : 'Lube Center · Hotline 1900 6868 · hello@lubecenter.vn'}</p></section><section className="rounded-2xl border border-gray-100 bg-white p-5"><h2 className="text-sm font-bold">{active === 'reports' ? 'Sản phẩm bán chạy' : 'Tùy chọn quản trị'}</h2><p className="mt-2 text-xs leading-5 text-gray-500">{active === 'reports' ? 'Motul 3100 Gold 4T · Shell Helix Ultra · Castrol Power1 Ultimate' : 'Cấu hình thông báo, bảo mật và quyền truy cập sẽ được bổ sung.'}</p></section></div>}</>;
+function SectionPage({ active, token }) {
+  if (active === 'orders') return <AdminOrdersPage token={token} />;
+  if (active === 'products') return <AdminProductsPage token={token} />;
+  if (active === 'reports') return <AdminReportsPage token={token} />;
+  if (active === 'categories') return <CategoriesPage token={token} />;
+  if (active === 'customers') return <AdminCustomersPage token={token} />;
+  return <><PageHeading title="Cài đặt" subtitle="Thiết lập thông tin và tùy chọn quản trị cửa hàng." /> <div className="mt-5 grid gap-4 md:grid-cols-2"><section className="rounded-2xl border border-gray-100 bg-white p-5"><h2 className="text-sm font-bold">{'Thông tin cửa hàng'}</h2><p className="mt-2 text-xs leading-5 text-gray-500">{'Lube Center · Hotline 1900 6868 · hello@lubecenter.vn'}</p></section><section className="rounded-2xl border border-gray-100 bg-white p-5"><h2 className="text-sm font-bold">{'Tùy chọn quản trị'}</h2><p className="mt-2 text-xs leading-5 text-gray-500">{'Cấu hình thông báo, bảo mật và quyền truy cập sẽ được bổ sung.'}</p></section></div></>;
 }
 
-export default function AdminApp() {
+export default function AdminApp({ route }) {
   const [token, setToken] = useState(() => sessionStorage.getItem(ADMIN_TOKEN_KEY));
-  const [authChecked, setAuthChecked] = useState(false);
-  const [active, setActive] = useState('overview');
+  const [session, setSession] = useState(null);
+  const active = Object.keys(adminPaths).find(name => adminPaths[name] === route.path);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const setActive = name => navigate(adminPaths[name]);
+  const verified = Boolean(token && session?.token === token);
+
   useEffect(() => {
-    if (!token) { setAuthChecked(true); return; }
-    if (token === 'demo-session') { setAuthChecked(true); return; }
-    apiRequest('/auth/me', {}, token).then(user => {
+    if (!token && route.path !== '/admin/login') {
+      navigate('/admin/login?next=' + encodeURIComponent(route.path + (route.params.size ? '?' + route.params.toString() : '')), { replace: true });
+    } else if (verified && route.path === '/admin/login') {
+      const next = route.params.get('next');
+      const nextPath = next?.split('?')[0];
+      navigate(Object.values(adminPaths).includes(nextPath) ? next : adminPaths.overview, { replace: true });
+    }
+  }, [token, verified, route.path, route.params]);
+
+  function logout() {
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    setSession(null);
+    setToken(null);
+    navigate('/admin/login', { replace: true });
+    setMobileOpen(false);
+  }
+
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    apiRequest('/auth/me', { signal: controller.signal }, token).then(user => {
       if (user?.role !== 'ADMIN') throw new Error('Không có quyền Admin');
-      setAuthChecked(true);
+      if (!controller.signal.aborted) setSession({ token, admin: user });
     }).catch(() => {
+      if (controller.signal.aborted) return;
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      setSession(null);
       setToken(null);
-      setAuthChecked(true);
     });
+    return () => controller.abort();
   }, [token]);
-  if (!authChecked) return <main className="grid min-h-screen place-items-center bg-slate-50 text-sm font-medium text-slate-500">Đang kiểm tra quyền quản trị…</main>;
+
   if (!token) return <AdminLogin onLogin={setToken} />;
-  const title = navItems.find(item => item.id === active)?.label || (active === 'settings' ? 'Cài đặt' : 'Tổng quan');
-  return <div className="min-h-screen bg-[#f7f8fa] text-gray-800"><div className="mx-auto flex min-h-screen max-w-[1800px]"><Sidebar active={active} setActive={setActive} open={mobileOpen} setOpen={setMobileOpen} /><div className="min-w-0 flex-1"><Topbar setMobileOpen={setMobileOpen} /><main className="mx-auto max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8 xl:px-10">{active === 'overview' ? <Overview setActive={setActive} /> : <SectionPage active={active} />}</main><footer className="px-4 pb-6 text-center text-[10px] text-gray-400">© 2026 Lube Center · Trang quản trị</footer></div></div></div>;
+  if (!verified || route.path === '/admin/login') return <main className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-500">Đang kiểm tra quyền quản trị…</main>;
+  const title = navItems.find(item => item.id === active)?.label || (active === 'settings' ? 'Cài đặt' : 'Không tìm thấy trang');
+  return <div className="min-h-screen bg-[#f7f8fa] text-gray-800"><div className="flex min-h-screen w-full"><Sidebar active={active} setActive={setActive} open={mobileOpen} setOpen={setMobileOpen} /><div className="min-w-0 flex-1"><AdminTopbar title={title} admin={session.admin} menuOpen={mobileOpen} onOpenMenu={() => setMobileOpen(true)} onLogout={logout} /><main className="mx-auto max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8 xl:px-10">{active === 'overview' ? <Overview setActive={setActive} /> : active ? <SectionPage active={active} token={token} /> : <section><h1 className='text-xl font-bold'>Không tìm thấy trang quản trị</h1><button type='button' onClick={() => setActive('overview')} className='mt-3 text-red-700'>Về tổng quan</button></section>}</main><footer className="px-4 pb-6 text-center text-[10px] text-gray-400">© 2026 Lube Center · Trang quản trị</footer></div></div></div>;
 }

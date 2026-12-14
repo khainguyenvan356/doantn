@@ -85,19 +85,10 @@ CREATE TABLE IF NOT EXISTS order_details (
   total_price NUMERIC(14,2) NOT NULL CHECK(total_price >= 0)
 );
 
-CREATE TABLE IF NOT EXISTS stock_movements (
-  id BIGSERIAL PRIMARY KEY,
-  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
-  quantity_delta INTEGER NOT NULL CHECK(quantity_delta <> 0),
-  note TEXT NOT NULL,
-  order_id BIGINT REFERENCES orders(id) ON DELETE SET NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id) WHERE is_active=true;
 CREATE INDEX IF NOT EXISTS idx_products_search ON products USING GIN (to_tsvector('simple', coalesce(name,'') || ' ' || coalesce(brand,'')));
 CREATE INDEX IF NOT EXISTS idx_orders_user_date ON orders(user_id,order_date DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_status_date ON orders(status,order_date DESC);
-CREATE INDEX IF NOT EXISTS idx_stock_movements_product_date ON stock_movements(product_id,created_at DESC);
+DROP TABLE IF EXISTS public.stock_movements;
 
 COMMIT;
