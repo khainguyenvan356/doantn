@@ -7,8 +7,8 @@ import ProductImage from './ProductImage.jsx';
 const greeting = () => ({
   id: `greeting-${Date.now()}`,
   role: 'assistant',
-  text: 'Bạn đi xe gì? Chỉ cần nhập tên xe hoặc nhóm xe, mình sẽ gợi ý loại dầu.',
-  quickReplies: ['Vision dùng nhớt gì?', 'Dầu cho xe số', 'Dầu cho ô tô'],
+  text: 'Chào bạn! Mình có thể tư vấn dầu nhớt, bảo dưỡng và giúp bạn khoanh vùng sự cố kỹ thuật như xe khó nổ, rung khi tăng ga hoặc báo đèn lỗi.',
+  quickReplies: ['Xe khó nổ nên kiểm tra gì?', 'Vì sao xe rung khi tăng ga?', 'Vision dùng nhớt gì?'],
 });
 
 export default function ChatAssistant({ onAdd, onDetail }) {
@@ -60,10 +60,10 @@ export default function ChatAssistant({ onAdd, onDetail }) {
   };
 
   return <div className="fixed bottom-5 right-4 z-40 flex flex-col items-end sm:bottom-6 sm:right-6">
-    {open && <section className="mb-3 flex h-[min(620px,calc(100dvh-110px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/20" aria-label="Trợ lý tư vấn dầu nhớt">
+    {open && <section className="mb-3 flex h-[min(620px,calc(100dvh-110px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/20" aria-label="Trợ lý dầu nhớt và kỹ thuật xe">
       <div className="flex items-center gap-3 bg-gray-950 px-4 py-4 text-white">
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-red-600"><Bot size={21}/></span>
-        <div className="min-w-0 flex-1"><b className="block text-sm">Trợ lý Lube Center</b><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-gray-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> DeepSeek · tư vấn dầu nhớt</span></div>
+        <div className="min-w-0 flex-1"><b className="block text-sm">Trợ lý Lube Center</b><span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-gray-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> DeepSeek · dầu nhớt và kỹ thuật xe</span></div>
         <button onClick={resetChat} className="rounded-lg p-2 text-gray-300 hover:bg-white/10 hover:text-white" aria-label="Bắt đầu tư vấn mới" title="Bắt đầu tư vấn mới"><Sparkles size={16}/></button>
         <button onClick={()=>setOpen(false)} className="rounded-lg p-2 text-gray-300 hover:bg-white/10 hover:text-white" aria-label="Đóng trợ lý"><X size={18}/></button>
       </div>
@@ -94,11 +94,11 @@ export default function ChatAssistant({ onAdd, onDetail }) {
         <div ref={messagesEndRef}/>
       </div>
       <form onSubmit={event=>{event.preventDefault();sendMessage(input);}} className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
-        <input value={input} onChange={event=>setInput(event.target.value)} placeholder="Ví dụ: Vision dùng nhớt gì?" maxLength={1500} className="min-w-0 flex-1 rounded-xl bg-gray-100 px-3.5 py-3 text-xs outline-none focus:ring-2 focus:ring-red-100" aria-label="Tin nhắn cho trợ lý"/>
+        <input value={input} onChange={event=>setInput(event.target.value)} placeholder="Hỏi về dầu nhớt hoặc sự cố của xe…" maxLength={1500} className="min-w-0 flex-1 rounded-xl bg-gray-100 px-3.5 py-3 text-xs outline-none focus:ring-2 focus:ring-red-100" aria-label="Tin nhắn cho trợ lý"/>
         <button disabled={!input.trim() || loading} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-600 text-white hover:bg-red-700 disabled:bg-gray-300" aria-label="Gửi tin nhắn"><Send size={16}/></button>
       </form>
     </section>}
-    <button onClick={()=>setOpen(value=>!value)} className="relative grid h-16 w-16 place-items-center rounded-full bg-red-600 p-0 text-white shadow-lg shadow-red-300/60 transition hover:scale-105 hover:bg-red-700" aria-label={open?'Đóng trợ lý tư vấn':'Mở trợ lý tư vấn dầu nhớt'} title="Tư vấn dầu nhớt">
+    <button onClick={()=>setOpen(value=>!value)} className="relative grid h-16 w-16 place-items-center rounded-full bg-red-600 p-0 text-white shadow-lg shadow-red-300/60 transition hover:scale-105 hover:bg-red-700" aria-label={open?'Đóng trợ lý tư vấn':'Mở trợ lý dầu nhớt và kỹ thuật xe'} title="Dầu nhớt và kỹ thuật xe">
       {open ? <X size={26}/> : <MessageCircle size={27}/>} {!open&&<span className="absolute right-1 top-1 h-3 w-3 rounded-full border-2 border-red-600 bg-emerald-300"/>}
     </button>
   </div>;
